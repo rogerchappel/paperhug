@@ -126,7 +126,7 @@ function artworkFadeFrame({ x, y, width, height }) {
   ];
 }
 
-function landscapeOutsideContent(project, hasArtwork) {
+function landscapeOutsideContent(project, hasArtwork, backArtwork = null) {
   const half = A4_LANDSCAPE.width / 2;
   const artBox = { x: half + 56, y: 56, width: half - 112, height: A4_LANDSCAPE.height - 112 };
   const hasCoverTitle = Boolean(project.coverTitle);
@@ -148,6 +148,9 @@ function landscapeOutsideContent(project, hasArtwork) {
     drawCenteredLine({ text: 'Made with love', centerX: half / 2, y: 86, size: 10, font: 'F2' }),
     drawCenteredLine({ text: project.sender, centerX: half / 2, y: 68, size: 8.5, font: 'F2' })
   ];
+
+  // Back-cover picture: outside-left panel, above the "Made with love" line.
+  if (backArtwork) commands.push(...fittedArtworkCommands(backArtwork, { x: 56, y: 104, width: half - 112, height: A4_LANDSCAPE.height - 160 }, 'Im3'));
 
   if (hasArtwork) {
     commands.push(
@@ -221,7 +224,7 @@ function landscapeInsideContent(project, insideArtwork = null) {
     '0.28 0.22 0.18 rg'
   ];
 
-  if (insideArtwork) commands.push(...insideArtworkCommands(insideArtwork, { x: 56, y: 56, width: half - 112, height: A4_LANDSCAPE.height - 112 }));
+  if (insideArtwork) commands.push(...fittedArtworkCommands(insideArtwork, { x: 56, y: 56, width: half - 112, height: A4_LANDSCAPE.height - 112 }, 'Im2'));
 
   for (const line of messageLines) {
     if (line.trim()) {
@@ -236,14 +239,14 @@ function landscapeInsideContent(project, insideArtwork = null) {
   return commands.join('\n');
 }
 
-// Draws the inside picture on the inside-left panel, scaled to fit and centred so it keeps its shape.
-function insideArtworkCommands(image, box) {
+// Draws a picture scaled to fit the box and centred, so it keeps its shape.
+function fittedArtworkCommands(image, box, name) {
   const scale = Math.min(box.width / image.width, box.height / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
   const x = box.x + ((box.width - width) / 2);
   const y = box.y + ((box.height - height) / 2);
-  return ['q', `${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im2 Do`, 'Q'];
+  return ['q', `${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /${name} Do`, 'Q'];
 }
 
 export function createPdf(pages, page = A4) {
@@ -308,6 +311,7 @@ export async function renderProject(project, outputDir) {
 
   const artwork = project.artwork?.path ? await loadArtwork(project.artwork, outputDir) : null;
   const insideArtwork = project.insideArtwork?.path ? await loadArtwork(project.insideArtwork, outputDir) : null;
+  const backArtwork = project.backArtwork?.path ? await loadArtwork(project.backArtwork, outputDir) : null;
   const svg = createPlaceholderSvg(project);
   if (!artwork) {
     await writeFile(path.join(outputDir, 'assets', 'front.svg'), svg, 'utf8');
@@ -316,7 +320,10 @@ export async function renderProject(project, outputDir) {
 
   const isLandscapeFold = project.layout?.id === 'a4-landscape-fold-half';
   if (isLandscapeFold) {
-    const outside = { content: landscapeOutsideContent(project, Boolean(artwork)), images: artwork ? [{ name: 'Im1', ...artwork }] : [] };
+    const outside = {
+      content: landscapeOutsideContent(project, Boolean(artwork), backArtwork),
+      images: [...(artwork ? [{ name: 'Im1', ...artwork }] : []), ...(backArtwork ? [{ name: 'Im3', ...backArtwork }] : [])]
+    };
     const inside = { content: landscapeInsideContent(project, insideArtwork), images: insideArtwork ? [{ name: 'Im2', ...insideArtwork }] : [] };
     await writeFile(path.join(outputDir, 'front.pdf'), createPdf([outside], A4_LANDSCAPE), 'binary');
     await writeFile(path.join(outputDir, 'back.pdf'), createPdf([inside], A4_LANDSCAPE), 'binary');

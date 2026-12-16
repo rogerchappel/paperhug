@@ -187,3 +187,38 @@ test('keeps dashes, curly quotes and accents in card text', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('places back artwork on the outside-left panel above the sender line', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'paperhug-back-artwork-'));
+  try {
+    const occasion = await findOccasion('birthday');
+    const style = await findStyle('warm-watercolour');
+    const prompts = buildPrompts({ occasion, style, recipient: 'Dad', sender: 'Sam', messageBrief: 'warm' });
+    const project = createProject({
+      occasion,
+      style,
+      recipient: 'Dad',
+      sender: 'Sam',
+      messageBrief: 'warm',
+      provider: 'none',
+      references: [],
+      prompts,
+      message: 'Happy birthday!'
+    });
+    await mkdir(path.join(dir, 'assets'), { recursive: true });
+    await writeFile(path.join(dir, 'assets', 'back.jpg'), 'fake-back-jpeg');
+    project.backArtwork = { path: 'assets/back.jpg', width: 1000, height: 1000 };
+
+    await renderProject(project, dir);
+    const outside = await readFile(path.join(dir, 'front.pdf'), 'utf8');
+    assert.match(outside, /fake-back-jpeg/);
+    const [, width, height, x, y] = outside.match(/([\d.]+) 0 0 ([\d.]+) ([\d.]+) ([\d.]+) cm \/Im3 Do/).map(Number);
+    assert.ok(Math.abs(width - height) < 0.01, 'square image stays square');
+    assert.ok(x >= 56 && x + width <= 841.89 / 2 - 56, 'inside the outside-left panel');
+    assert.ok(y >= 104, 'above the Made with love line');
+    assert.match(outside, /Made with love/);
+    assert.doesNotMatch(await readFile(path.join(dir, 'back.pdf'), 'utf8'), /\/Im3 Do/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
