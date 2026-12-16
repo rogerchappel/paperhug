@@ -8,7 +8,8 @@ const PDF_FONTS = [
   ['F2', 'Times-Roman'],
   ['F3', 'Times-Italic'],
   ['F4', 'Helvetica-Bold'],
-  ['F5', 'Courier-Oblique']
+  ['F5', 'Courier-Oblique'],
+  ['F6', 'Times-BoldItalic']
 ];
 const INSIDE_STYLES = {
   'classic-serif': { bodyFont: 'F3', bodySize: 15, leading: 23, max: 38 },
@@ -17,11 +18,11 @@ const INSIDE_STYLES = {
   script: { bodyFont: 'F3', bodySize: 15.5, leading: 23, max: 38 }
 };
 
-function escapePdfText(value) {
+export function escapePdfText(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
 
-function wrapText(text, max = 68) {
+export function wrapText(text, max = 68) {
   const lines = [];
   for (const rawLine of String(text || '').split(/\r?\n/)) {
     const words = rawLine.split(/\s+/).filter(Boolean);
@@ -67,7 +68,7 @@ function drawText({ text, x, y, size = 14, max = 68, leading = Math.round(size *
   return commands.join('\n');
 }
 
-function estimateTextWidth(text, size, font = 'F1') {
+export function estimateTextWidth(text, size, font = 'F1') {
   let units = 0;
   for (const char of String(text || '')) {
     if (char === ' ') units += 0.25;
