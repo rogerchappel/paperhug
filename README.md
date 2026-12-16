@@ -72,6 +72,8 @@ paperhug birthday --for Mum --message cheerful
 paperhug wizard
 paperhug refine <project.json> --note "less cheesy"
 paperhug render <project.json>
+paperhug coupons <coupons.json> [--layout 2x4|3x4|1x4] [--theme classic|cinema|ballet] [--title <text>] [--subtitle <text>] [--out <dir>]
+paperhug certificates <certificates.json> [--theme classic|gold|ballet|kids] [--orientation landscape|portrait] [--out <dir>]
 paperhug print <project.json|card.pdf> [--printer <name>] [--no-duplex] [--dry-run]
 paperhug templates [list]
 paperhug providers [list]
@@ -100,6 +102,46 @@ paperhug providers [list]
 
 `paperhug print` shells out to the system `lp` command and always includes explicit A4 landscape print options. By default it also requests double-sided short-edge duplex, which matches the landscape half-fold card layout. Use `--no-duplex` only when you want to print pages separately. Set `PAPERHUG_PRINTER=<name>` or pass `--printer <name>` to pick a printer. Use `--dry-run` to print the planned `lp` arguments without sending the file to a printer.
 
+
+## Gift coupons
+
+`paperhug coupons` turns a JSON file into an A4 portrait sheet of cut-out gift coupons: date nights, a spa day at home, a hug, a day off from the kids. Each coupon has a short "For Her / For Him / For Us" tag, a title, a one-sentence description, and When / Where lines that can be filled in or left blank to write by hand.
+
+```bash
+paperhug coupons examples/date-night-coupons.json --layout 1x4 --theme cinema
+```
+
+- Layouts: `2x4` (8 per page), `3x4` (12 smaller coupons), `1x4` (long tickets with a tear-off "Admit one" stub).
+- Themes: `classic` (navy and gold), `cinema` (cream ticket stock, deep red, numbered stubs), `ballet` (blush, plum and rose gold).
+- Optional sheet `title`, `subtitle`, `footer`, and `stub` text. More coupons than fit on a page flow onto more pages.
+
+```json
+{
+  "title": "Date Night Coupons",
+  "subtitle": "Little promises, redeemable any time.",
+  "layout": "2x4",
+  "theme": "cinema",
+  "coupons": [
+    { "for": "For Her", "title": "Spa Day at Home", "description": "Candles, a face mask, a long bath and a foot rub.", "when": "", "where": "Our bathroom" }
+  ]
+}
+```
+
+## Certificates
+
+`paperhug certificates` makes one A4 certificate per page for celebrating an achievement: a first bike ride, a chapter book, a marathon, a new job.
+
+```bash
+paperhug certificates examples/kids-certificates.json --theme kids --orientation portrait
+```
+
+- Themes: `classic`, `gold` (formal award), `ballet`, and `kids` (bunting, stars, confetti and a big star badge, made for 4 to 7 year olds).
+- Badges: `star`, `rosette` or `heart`, with up to 14 characters of `seal` text such as `Super star`.
+- Orientation: `landscape` (default) or `portrait`.
+- Each certificate needs a `name` and an `achievement` ("For ..."). `title` beginning "Certificate of" is split into a small kicker and a large word. `date` and `signedBy` print above their lines, or leave them empty to sign by hand.
+- `theme`, `orientation`, `badge`, `seal`, `signedBy`, `date`, `title` and `footer` can be set once at the top level for every certificate.
+
+Coupons and certificates use the built-in PDF fonts, so text is limited to plain Latin characters: curly quotes and dashes are straightened and emoji are dropped. Print at 100% scale.
 
 ## Occasions
 
