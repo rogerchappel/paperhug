@@ -175,7 +175,7 @@ function landscapeOutsideContent(project, hasArtwork) {
   return commands.join('\n');
 }
 
-function landscapeInsideContent(project) {
+function landscapeInsideContent(project, insideArtwork = null) {
   const half = A4_LANDSCAPE.width / 2;
   const style = insideStyleFor(project);
   const messageLines = wrapText(project.message, style.max);
@@ -202,6 +202,8 @@ function landscapeInsideContent(project) {
     '0.28 0.22 0.18 rg'
   ];
 
+  if (insideArtwork) commands.push(...insideArtworkCommands(insideArtwork, { x: 56, y: 56, width: half - 112, height: A4_LANDSCAPE.height - 112 }));
+
   for (const line of messageLines) {
     if (line.trim()) {
       commands.push(drawCenteredLine({ text: line, centerX, y, size: bodySize, font: style.bodyFont }));
@@ -213,6 +215,16 @@ function landscapeInsideContent(project) {
 
   commands.push('Q');
   return commands.join('\n');
+}
+
+// Draws the inside picture on the inside-left panel, scaled to fit and centred so it keeps its shape.
+function insideArtworkCommands(image, box) {
+  const scale = Math.min(box.width / image.width, box.height / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  const x = box.x + ((box.width - width) / 2);
+  const y = box.y + ((box.height - height) / 2);
+  return ['q', `${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im2 Do`, 'Q'];
 }
 
 export function createPdf(pages, page = A4) {
@@ -275,7 +287,8 @@ export async function renderProject(project, outputDir) {
   await writeFile(path.join(outputDir, 'prompts', 'image-prompt.txt'), `${project.prompts.imagePrompt}\n`, 'utf8');
   await writeFile(path.join(outputDir, 'prompts', 'text-prompt.txt'), `${project.prompts.textPrompt}\n`, 'utf8');
 
-  const artwork = project.artwork?.path ? await loadArtwork(project, outputDir) : null;
+  const artwork = project.artwork?.path ? await loadArtwork(project.artwork, outputDir) : null;
+  const insideArtwork = project.insideArtwork?.path ? await loadArtwork(project.insideArtwork, outputDir) : null;
   const svg = createPlaceholderSvg(project);
   if (!artwork) {
     await writeFile(path.join(outputDir, 'assets', 'front.svg'), svg, 'utf8');
@@ -285,7 +298,7 @@ export async function renderProject(project, outputDir) {
   const isLandscapeFold = project.layout?.id === 'a4-landscape-fold-half';
   if (isLandscapeFold) {
     const outside = { content: landscapeOutsideContent(project, Boolean(artwork)), images: artwork ? [{ name: 'Im1', ...artwork }] : [] };
-    const inside = { content: landscapeInsideContent(project), images: [] };
+    const inside = { content: landscapeInsideContent(project, insideArtwork), images: insideArtwork ? [{ name: 'Im2', ...insideArtwork }] : [] };
     await writeFile(path.join(outputDir, 'front.pdf'), createPdf([outside], A4_LANDSCAPE), 'binary');
     await writeFile(path.join(outputDir, 'back.pdf'), createPdf([inside], A4_LANDSCAPE), 'binary');
     await writeFile(path.join(outputDir, 'card.pdf'), createPdf([outside, inside], A4_LANDSCAPE), 'binary');
@@ -321,13 +334,13 @@ export async function renderProject(project, outputDir) {
   return project.outputs;
 }
 
-async function loadArtwork(project, outputDir) {
-  const artworkPath = path.resolve(outputDir, project.artwork.path);
+async function loadArtwork(artwork, outputDir) {
+  const artworkPath = path.resolve(outputDir, artwork.path);
   const data = await readFile(artworkPath);
   return {
     data,
-    width: project.artwork.width || 1024,
-    height: project.artwork.height || 1536
+    width: artwork.width || 1024,
+    height: artwork.height || 1536
   };
 }
 
