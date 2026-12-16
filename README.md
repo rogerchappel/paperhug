@@ -223,6 +223,9 @@ The image must be an RGB JPEG; `path` is relative to the card folder, and
 `width` and `height` are its pixel size. It is scaled to fit the panel and
 centred, so it keeps its shape.
 
+`backArtwork` takes the same fields and puts a picture on the back cover
+(the outside-left panel), above the "Made with love" line.
+
 ## Development
 
 ```bash
