@@ -160,3 +160,30 @@ test('places inside artwork on the inside-left panel without stretching it', asy
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('keeps dashes, curly quotes and accents in card text', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'paperhug-winansi-'));
+  try {
+    const occasion = await findOccasion('birthday');
+    const style = await findStyle('warm-watercolour');
+    const prompts = buildPrompts({ occasion, style, recipient: 'Zoë', sender: 'Sam', messageBrief: 'warm' });
+    const project = createProject({
+      occasion,
+      style,
+      recipient: 'Zoë',
+      sender: 'Sam',
+      messageBrief: 'warm',
+      provider: 'none',
+      references: [],
+      prompts,
+      message: 'To Zoë — it’s “your” day (and mine) 🎉'
+    });
+    await renderProject(project, dir);
+    const inside = await readFile(path.join(dir, 'back.pdf'), 'latin1');
+    assert.match(inside, /\/Encoding \/WinAnsiEncoding/);
+    assert.ok(inside.includes('To Zo\\353 \\227 it\\222s \\223your\\224 day \\(and mine\\)'), 'WinAnsi octal escapes');
+    assert.doesNotMatch(inside, /[\u0014\u0019\u001c\u001d]/, 'no control characters from truncated code points');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

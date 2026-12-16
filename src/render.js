@@ -18,8 +18,27 @@ const INSIDE_STYLES = {
   script: { bodyFont: 'F3', bodySize: 15.5, leading: 23, max: 38 }
 };
 
+// WinAnsiEncoding (Windows-1252) codes for the characters it adds above Latin-1, such as dashes and curly quotes.
+const WIN_ANSI_EXTRA = new Map([
+  ['€', 0x80], ['‚', 0x82], ['ƒ', 0x83], ['„', 0x84], ['…', 0x85], ['†', 0x86], ['‡', 0x87], ['ˆ', 0x88], ['‰', 0x89],
+  ['Š', 0x8a], ['‹', 0x8b], ['Œ', 0x8c], ['Ž', 0x8e], ['‘', 0x91], ['’', 0x92], ['“', 0x93], ['”', 0x94], ['•', 0x95],
+  ['–', 0x96], ['—', 0x97], ['˜', 0x98], ['™', 0x99], ['š', 0x9a], ['›', 0x9b], ['œ', 0x9c], ['ž', 0x9e], ['Ÿ', 0x9f]
+]);
+
+// Escapes text for a PDF string drawn with a WinAnsiEncoding font. Output is plain ASCII: non-ASCII characters become
+// octal escapes, and characters the encoding lacks (emoji, non-Latin scripts) are dropped.
 export function escapePdfText(value) {
-  return String(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  let out = '';
+  for (const char of String(value)) {
+    const code = char.codePointAt(0);
+    if (char === '\\' || char === '(' || char === ')') out += `\\${char}`;
+    else if (code >= 0x20 && code < 0x7f) out += char;
+    else {
+      const winAnsi = WIN_ANSI_EXTRA.get(char) ?? (code >= 0xa0 && code <= 0xff ? code : null);
+      if (winAnsi !== null) out += `\\${winAnsi.toString(8).padStart(3, '0')}`;
+    }
+  }
+  return out;
 }
 
 export function wrapText(text, max = 68) {
@@ -238,7 +257,7 @@ export function createPdf(pages, page = A4) {
   const pagesId = add('');
   const fontIds = Object.fromEntries(PDF_FONTS.map(([name, baseFont]) => [
     name,
-    add(`<< /Type /Font /Subtype /Type1 /BaseFont /${baseFont} >>`)
+    add(`<< /Type /Font /Subtype /Type1 /BaseFont /${baseFont} /Encoding /WinAnsiEncoding >>`)
   ]));
   const pageIds = [];
 
