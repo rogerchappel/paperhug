@@ -1,6 +1,6 @@
 ---
 name: paperhug-card
-description: Create, refine, preview, and print greeting cards with the Paperhug CLI on an OpenClaw host. Use when a user asks to make a card, revise a card draft, preview a printable card, or send a card to a configured local printer.
+description: Create, refine, preview, and print greeting cards with the Paperhug CLI on an OpenClaw host. Use when a user asks to make a card, a sheet of gift or date-night coupons, a certificate or award, revise a card draft, preview a printable card, or send a card to a configured local printer.
 ---
 
 # Paperhug Card
@@ -80,6 +80,101 @@ Reply with:
 - suggested next actions: refine text, try another image, or print
 
 Do not print after creating a draft.
+
+## Gift Coupon Sheets
+
+Use this when the user wants printable "IOU" style coupons: date nights, a spa day at home, a hug, a day off from the kids, breakfast in bed. The output is one A4 portrait PDF with dashed cut lines.
+
+Have a short conversation first. Ask only what is missing:
+
+- who they are for and the relationship (partner, husband, wife, friend, mum, kids)
+- the vibe: romantic, cosy, funny, practical, adventurous
+- how many coupons (8 fits one 2x4 page, 12 fits one 3x4 page, 4 tickets per 1x4 page)
+- any ideas they already have, and anything to avoid
+- whether to fill in when/where now or leave them blank to write by hand
+
+Then suggest a list of ideas and let them pick, swap or edit before rendering. Good starting points:
+
+- Romantic: date night in, get dressed up, a bath for two, a slow dance in the kitchen, a picnic at sunset, stargazing
+- Pampering: spa day at home, breakfast in bed, a foot rub, a lie-in, an uninterrupted nap
+- Practical gifts of time: a day away from the kids, I do the school run, a chore of your choice, car washed and filled
+- Small and sweet: one very long hug, kisses on request, you pick the film, a love letter, a home-cooked favourite
+- Friends and family: coffee and a long catch-up, a day trip, a cooking lesson, a movie night, a walk and talk
+
+Writing each coupon:
+
+- `for`: a short tag, e.g. `For Her`, `For Him`, `For Us`, `For You`, `For Mum`. Keep it under 14 characters.
+- `title`: 2 to 5 words, title case, e.g. `Spa Day at Home`.
+- `description`: one warm sentence, roughly 12 to 22 words, saying what is included. It is centred over two or three lines; longer text is cut off.
+- `when` / `where`: short (under 18 characters) or empty strings to leave a line to write on.
+
+Pick a theme to match the mood. Suggest one rather than asking cold:
+
+- `classic`: navy, gold and red on white, rounded corners. Clean and cheerful, and uses the least ink.
+- `cinema`: an old cinema ticket. Cream stock, deep red and gold, scooped corners and a numbered stub. Good for date nights and anything playful or retro.
+- `ballet`: a theatre or ballet ticket. Blush, plum and rose gold. Good for romantic, elegant or pampering gifts.
+
+The `1x4` layout is a long ticket with a tear-off stub; it suits `cinema` and `ballet` best. The stub reads ADMIT ONE; set `"stub": "Admit two"` for couples' coupons.
+
+Write the sheet to a JSON file, then render:
+
+```json
+{
+  "title": "Date Night Coupons",
+  "subtitle": "Little promises, redeemable any time.",
+  "layout": "1x4",
+  "theme": "cinema",
+  "stub": "Admit two",
+  "footer": "",
+  "coupons": [
+    { "for": "For Her", "title": "Spa Day at Home", "description": "Candles, a face mask, a long bath and a foot rub. Phones off, nothing to do but relax.", "when": "", "where": "Our bathroom" }
+  ]
+}
+```
+
+```bash
+"$PAPERHUG_BIN" coupons "$SHEET_JSON" --out "$PAPERHUG_CARDS_DIR/coupons"
+```
+
+`title`, `subtitle` and `footer` are optional. `--layout`, `--theme`, `--title` and `--subtitle` override the file. Extra coupons flow onto more pages. Only plain Latin text prints; curly quotes and dashes are flattened and emoji are dropped. Reply with the coupon list and the `coupons.pdf` path, and remind them to print at 100% scale. See `examples/date-night-coupons.json`.
+
+## Certificates
+
+Use this when the user wants to celebrate someone achieving something: a child's milestone, a partner's big moment, a friend's finish line. Each certificate is one A4 landscape page.
+
+Ask only what is missing:
+
+- who it is for and the relationship (child, partner, parent, friend, team mate)
+- what they did, in the user's own words; ask for one specific detail that makes it personal
+- who it is from and the date (default to today)
+- the mood: proud and formal, or playful and silly
+
+Suggest achievements if they are stuck:
+
+- Kids: riding a bike without training wheels, first chapter book, swimming a length, sleeping in their own bed all week, being brave at the dentist, tidiest room, kindest big sister, potty training champion, lost first tooth
+- Grown-ups: finishing a marathon or a couch-to-5k, passing a driving test, a new job or promotion, graduating, a year sober, finishing a big project, surviving the newborn months
+- Just for fun: World's Best Hugger, Master of the Barbecue, Chief Spider Remover, Outstanding Dad Jokes, Best Navigator (Mostly)
+
+Writing each certificate:
+
+- `title`: `Certificate of <Thing>` prints "CERTIFICATE OF" small and the rest large, e.g. `Certificate of Bravery`. Any other title prints as is. Keep it short.
+- `name`: the recipient as they like to be called.
+- `achievement`: one sentence that starts with "For ...", roughly 12 to 28 words, with a specific detail. It is centred over up to three lines.
+- `seal`: the badge text, up to 14 characters and split over two lines when long, e.g. `Well done`, `Super star`, `Bookworm`, `Legend`.
+- `badge`: `star`, `rosette` (with ribbons) or `heart`. Each theme has a default; kids love the star.
+- `date`, `signedBy`: optional; leave empty for a blank line to sign by hand. `signedLabel` changes the word under the signature line.
+
+Themes: `classic` (navy and gold on white, rosette), `gold` (cream and gold with a red rosette, a formal award), `ballet` (blush and plum with a heart, elegant), `kids` (bright bunting, stars and confetti with a big star badge). For 4 to 7 year olds use `kids`, keep the achievement to simple words they can read, and make the seal a fun title like `Super star` or `Brave bean`.
+
+`orientation` is `landscape` (default) or `portrait`; portrait gives the badge its own row and suits a fridge or bedroom wall.
+
+`theme`, `orientation`, `badge`, `signedBy`, `date`, `seal`, `title` and `footer` can be set once at the top level and are used for every certificate unless one overrides them. See `examples/kids-certificates.json`.
+
+```bash
+"$PAPERHUG_BIN" certificates "$CERTIFICATES_JSON" --out "$PAPERHUG_CARDS_DIR/certificates"
+```
+
+Reply with a short summary of each certificate and the `certificates.pdf` path, and suggest printing at 100% on A4 card.
 
 ## Refine A Draft
 
