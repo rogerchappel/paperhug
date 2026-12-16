@@ -206,6 +206,23 @@ paperhug quick mothers-day \
   --message "warm, grateful, a little funny"
 ```
 
+## Inside picture
+
+A card can carry a picture on the inside-left panel, opposite the message. Add
+`insideArtwork` to the card's `project.json`, then re-render:
+
+```json
+"insideArtwork": { "path": "assets/inside.jpg", "width": 1600, "height": 900 }
+```
+
+```bash
+paperhug render dist/birthday-for-mum/project.json
+```
+
+The image must be an RGB JPEG; `path` is relative to the card folder, and
+`width` and `height` are its pixel size. It is scaled to fit the panel and
+centred, so it keeps its shape.
+
 ## Development
 
 ```bash
