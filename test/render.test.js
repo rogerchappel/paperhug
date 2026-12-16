@@ -120,3 +120,43 @@ test('softens generated artwork edges with a white frame', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('places inside artwork on the inside-left panel without stretching it', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'paperhug-inside-artwork-'));
+  try {
+    const occasion = await findOccasion('birthday');
+    const style = await findStyle('warm-watercolour');
+    const prompts = buildPrompts({ occasion, style, recipient: 'Dad', sender: 'Sam', messageBrief: 'funny' });
+    const project = createProject({
+      occasion,
+      style,
+      recipient: 'Dad',
+      sender: 'Sam',
+      messageBrief: 'funny',
+      provider: 'none',
+      references: [],
+      prompts,
+      message: 'Happy birthday, Dad!'
+    });
+    await mkdir(path.join(dir, 'assets'), { recursive: true });
+    await writeFile(path.join(dir, 'assets', 'inside.jpg'), 'fake-inside-jpeg');
+    project.insideArtwork = { path: 'assets/inside.jpg', width: 1600, height: 900 };
+
+    await renderProject(project, dir);
+    const inside = await readFile(path.join(dir, 'back.pdf'), 'utf8');
+    assert.match(inside, /\/Im2 Do/);
+    assert.match(inside, /fake-inside-jpeg/);
+    assert.match(inside, /Happy birthday, Dad!/);
+    // A wide image fills the panel width (308.94) and keeps its 16:9 shape.
+    const [, width, height, x] = inside.match(/([\d.]+) 0 0 ([\d.]+) ([\d.]+) [\d.]+ cm \/Im2 Do/).map(Number);
+    assert.equal(width.toFixed(2), '308.94');
+    assert.ok(Math.abs(width / height - 16 / 9) < 0.01);
+    assert.ok(x + width <= 841.89 / 2, 'stays on the inside-left panel');
+
+    const card = await readFile(path.join(dir, 'card.pdf'), 'utf8');
+    assert.match(card, /\/Im2 Do/);
+    assert.doesNotMatch(card, /\/Im1 Do/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
