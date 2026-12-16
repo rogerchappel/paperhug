@@ -1,0 +1,64 @@
+{
+  "title": "Date Night Coupons",
+  "subtitle": "Twelve little promises, redeemable any time.",
+  "layout": "2x4",
+  "footer": "made with paperhug",
+  "coupons": [
+    {
+      "for": "For Her",
+      "title": "Spa Day at Home",
+      "description": "Candles, a face mask, a long bath and a foot rub. Phones off, kettle on, nothing to do but relax.",
+      "when": "",
+      "where": "Our bathroom"
+    },
+    {
+      "for": "For Him",
+      "title": "Get Dressed Up",
+      "description": "Your best shirt, my best dress and a table for two somewhere we've never been before.",
+      "when": "Saturday night",
+      "where": ""
+    },
+    {
+      "for": "For Us",
+      "title": "A Bath for Two",
+      "description": "Bubbles, music and a glass of something nice. Towels warmed in advance.",
+      "when": "",
+      "where": ""
+    },
+    {
+      "for": "For Her",
+      "title": "A Day Away from the Kids",
+      "description": "I've got the school run, dinner and bedtime. The whole day is yours.",
+      "when": "Any weekday",
+      "where": "Anywhere you like"
+    },
+    {
+      "for": "For You",
+      "title": "One Very Long Hug",
+      "description": "Redeemable on demand. No time limit, no questions asked.",
+      "when": "Whenever",
+      "where": "Right here"
+    },
+    {
+      "for": "For Him",
+      "title": "Breakfast in Bed",
+      "description": "Bacon, eggs, coffee and the paper. You don't move until noon.",
+      "when": "",
+      "where": ""
+    },
+    {
+      "for": "For Us",
+      "title": "Date Night In",
+      "description": "I cook, you pick the film. Blankets, popcorn and no talk about work.",
+      "when": "Friday",
+      "where": "The couch"
+    },
+    {
+      "for": "For You",
+      "title": "Kisses on Request",
+      "description": "Valid for one unlimited supply of kisses. Never expires.",
+      "when": "",
+      "where": ""
+    }
+  ]
+}
