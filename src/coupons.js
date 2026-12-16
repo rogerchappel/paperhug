@@ -104,7 +104,7 @@ function fieldRow(label, value, x, y, right, s, t) {
 }
 
 // Tag, title and description, centred on cx and starting at top.
-function headline(coupon, cx, top, width, s, t) {
+function headline(coupon, cx, top, width, s, t, bottomY) {
   const cmds = [];
   const tagSize = 7.2 * s;
   const tag = centered(plainText(coupon.for || 'A gift for you').toUpperCase(), cx, top - (30 * s), tagSize, 'F4', t.accent, 2.2 * s);
@@ -117,10 +117,40 @@ function headline(coupon, cx, top, width, s, t) {
     cursor -= 19 * s;
   }
   cursor -= s;
-  const bodySize = 9.6 * s;
-  for (const line of wrapText(plainText(coupon.description), charsFor(width, bodySize)).slice(0, 3)) {
+
+  // Auto-scale description text to fit all content
+  const availableHeight = cursor - bottomY;
+  const minBodySize = 8 * s;
+  const maxBodySize = 13 * s;
+  const lineSpacing = 16;
+  let bodySize = maxBodySize;
+  let descriptionLines = [];
+
+  // Try font sizes from largest to smallest until text fits
+  while (bodySize >= minBodySize) {
+    const charsPerLine = charsFor(width, bodySize);
+    const wrapped = wrapText(plainText(coupon.description), charsPerLine);
+    const neededHeight = wrapped.length * (lineSpacing * s);
+
+    if (neededHeight <= availableHeight) {
+      descriptionLines = wrapped;
+      break;
+    }
+    bodySize -= 0.5 * s;
+  }
+
+  // If still doesn't fit at minimum size, use minimum size and show as many lines as fit
+  if (descriptionLines.length === 0) {
+    bodySize = minBodySize;
+    const charsPerLine = charsFor(width, bodySize);
+    const wrapped = wrapText(plainText(coupon.description), charsPerLine);
+    const maxLines = Math.floor(availableHeight / (lineSpacing * s));
+    descriptionLines = wrapped.slice(0, maxLines);
+  }
+
+  for (const line of descriptionLines) {
     cmds.push(centered(line, cx, cursor, bodySize, 'F3', t.muted).cmd);
-    cursor -= 12.5 * s;
+    cursor -= lineSpacing * s;
   }
   return cmds;
 }
@@ -143,7 +173,8 @@ function couponContent(coupon, cell, layout, sheet, t, serial) {
   }
 
   if (!layout.ticket) {
-    cmds.push(...headline(coupon, x + (w / 2), y + h, card.w - (pad * 2), s, t));
+    const bottomY = y + 24 + (28 * s) + (20 * s);
+    cmds.push(...headline(coupon, x + (w / 2), y + h, card.w - (pad * 2), s, t, bottomY));
     cmds.push(...fieldRow('WHEN', plainText(coupon.when), card.x + pad, y + 24 + (28 * s), card.x + card.w - pad, s, t));
     cmds.push(...fieldRow('WHERE', plainText(coupon.where), card.x + pad, y + 24 + (9 * s), card.x + card.w - pad, s, t));
     if (sheet.footer) cmds.push(centered(sheet.footer, x + (w / 2), y + 17.5, 6.2 * s, 'F1', t.muted, 0.6).cmd);
@@ -154,7 +185,8 @@ function couponContent(coupon, cell, layout, sheet, t, serial) {
   const mainW = stubX - card.x;
   const stubCx = stubX + ((card.x + card.w - stubX) / 2);
   cmds.push(`${t.accent} RG 1 w [2 3] 0 d ${n(stubX)} ${n(card.y + 8)} m ${n(stubX)} ${n(card.y + card.h - 8)} l S [] 0 d`);
-  cmds.push(...headline(coupon, card.x + (mainW / 2), y + h - (24 * s), mainW - (pad * 2), s, t));
+  const bottomY = y + (h / 2) - (28 * s) - (20 * s);
+  cmds.push(...headline(coupon, card.x + (mainW / 2), y + h - (24 * s), mainW - (pad * 2), s, t, bottomY));
   cmds.push(centered(sheet.stub, stubCx, y + h - (36 * s), 7.2 * s, 'F4', t.accent, 2.2 * s).cmd);
   if (t.serial) cmds.push(centered(`No. ${String(serial).padStart(5, '0')}`, stubCx, y + h - (50 * s), 8 * s, 'F5', t.muted).cmd);
   cmds.push(...fieldRow('WHEN', plainText(coupon.when), stubX + pad, y + (h / 2) - (4 * s), card.x + card.w - pad, s, t));

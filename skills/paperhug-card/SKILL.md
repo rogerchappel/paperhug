@@ -105,7 +105,7 @@ Writing each coupon:
 
 - `for`: a short tag, e.g. `For Her`, `For Him`, `For Us`, `For You`, `For Mum`. Keep it under 14 characters.
 - `title`: 2 to 5 words, title case, e.g. `Spa Day at Home`.
-- `description`: one warm sentence, roughly 12 to 22 words, saying what is included. It is centred over two or three lines; longer text is cut off.
+- `description`: one warm sentence, roughly 12 to 22 words, saying what is included. Text auto-scales to fit; longer descriptions will use smaller font sizes to fit all content.
 - `when` / `where`: short (under 18 characters) or empty strings to leave a line to write on.
 
 Pick a theme to match the mood. Suggest one rather than asking cold:
