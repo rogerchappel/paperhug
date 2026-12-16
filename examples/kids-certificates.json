@@ -1,0 +1,9 @@
+{
+  "theme": "kids",
+  "signedBy": "Mum & Dad",
+  "date": "16 December 2026",
+  "certificates": [
+    { "title": "Certificate of Bravery", "name": "Mia", "achievement": "For riding her bike all the way to the park without training wheels, and getting straight back on after the wobble.", "seal": "Super star" },
+    { "title": "Certificate of Achievement", "name": "Leo", "achievement": "For reading his very first chapter book from cover to cover, all by himself.", "seal": "Bookworm" }
+  ]
+}
