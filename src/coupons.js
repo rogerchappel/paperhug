@@ -173,7 +173,7 @@ function couponContent(coupon, cell, layout, sheet, t, serial) {
   }
 
   if (!layout.ticket) {
-    const bottomY = y + 24 + (28 * s) + (20 * s);
+    const bottomY = y + 24 + (28 * s) + (8 * s);
     cmds.push(...headline(coupon, x + (w / 2), y + h, card.w - (pad * 2), s, t, bottomY));
     cmds.push(...fieldRow('WHEN', plainText(coupon.when), card.x + pad, y + 24 + (28 * s), card.x + card.w - pad, s, t));
     cmds.push(...fieldRow('WHERE', plainText(coupon.where), card.x + pad, y + 24 + (9 * s), card.x + card.w - pad, s, t));
