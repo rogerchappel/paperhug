@@ -21,6 +21,7 @@ import {
   readProject,
   renderCertificates,
   renderCouponSheet,
+  renderTicket,
   renderProject,
   saveProject
 } from './index.js';
@@ -37,6 +38,7 @@ const optionSchemas = {
   render: { values: new Set(), booleans: new Set(), repeatable: new Set() },
   certificates: { values: new Set(['theme', 'orientation', 'out']), booleans: new Set(), repeatable: new Set() },
   coupons: { values: new Set(['layout', 'theme', 'title', 'subtitle', 'out']), booleans: new Set(), repeatable: new Set() },
+  tickets: { values: new Set(['preset', 'out']), booleans: new Set(), repeatable: new Set() },
   print: { values: new Set(['printer', 'duplex']), booleans: new Set(['dry-run']), negatable: new Set(['duplex']), repeatable: new Set() },
   refine: { values: new Set(['note', 'setMessage', 'message', 'text']), booleans: new Set(), repeatable: new Set() }
 };
@@ -51,6 +53,7 @@ async function main(argv = process.argv.slice(2)) {
   if (command === 'quick') return quick(rest);
   if (command === 'wizard') return wizard(rest);
   if (command === 'render') return render(rest);
+  if (command === 'tickets') return tickets(rest);
   if (command === 'coupons') return coupons(rest);
   if (command === 'certificates') return certificates(rest);
   if (command === 'print') return printCard(rest);
@@ -181,6 +184,17 @@ async function render(args) {
   console.log(JSON.stringify({ ok: true, outputDir, cardPdf: path.join(outputDir, 'card.pdf') }, null, 2));
 }
 
+async function tickets(args) {
+  const usage = 'tickets <ticket.json> [--preset royal-circus] [--out <dir>]';
+  if (args.length === 1 && args[0] === '--help') return console.log('Usage: paperhug ' + usage);
+  const parsed = parseArgs(args, 'tickets');
+  requirePositionalArity(parsed, { command: 'tickets', min: 1, max: 1, usage });
+  const inputPath = path.resolve(parsed._[0]);
+  const outputDir = path.resolve(parsed.out || path.join(path.dirname(inputPath), 'ticket'));
+  const outputs = await renderTicket(inputPath, outputDir, { preset: parsed.preset });
+  console.log(JSON.stringify({ ok: true, ...outputs, note: 'Print ticket.pdf on A4 portrait at 100% scale.' }, null, 2));
+}
+
 async function coupons(args) {
   const parsed = parseArgs(args, 'coupons');
   requirePositionalArity(parsed, { command: 'coupons', min: 1, max: 1, usage: 'coupons <coupons.json> [--layout 2x4|3x4|1x4] [--theme classic|cinema|ballet] [--title <text>] [--subtitle <text>] [--out <dir>]' });
@@ -288,7 +302,7 @@ async function providersCommand(args) {
 }
 
 function help() {
-  console.log(`paperhug — print-at-home greeting cards from a friendly CLI\n\nUsage:\n  paperhug quick <occasion> --for <name> [--from <name>] [--style <style>] [--message <brief>] [--idea <story>] [--inside-style classic-serif|modern-sans|typewriter|script] [--reference <path>] [--provider none|nano-banana|openai]\n  paperhug birthday --for Mum --style "warm watercolour garden" --message "funny and grateful"\n  paperhug wizard\n  paperhug refine <project.json> --note "less cheesy"\n  paperhug render <project.json>\n  paperhug coupons <coupons.json> [--layout 2x4|3x4|1x4] [--theme classic|cinema|ballet] [--title <text>] [--subtitle <text>] [--out <dir>]\n  paperhug certificates <certificates.json> [--theme classic|gold|ballet|kids] [--orientation landscape|portrait] [--out <dir>]\n  paperhug print <project.json|card.pdf> [--printer <name>] [--no-duplex] [--dry-run]\n  paperhug templates [list]\n  paperhug providers [list]\n\nDefault provider is none, which makes no network calls and writes prompts plus printable placeholder PDFs. Use --provider openai with OPENAI_API_KEY for generated front-cover artwork embedded in the printable PDF. nano-banana is a documented placeholder and is not implemented yet. Use --no-cover-title when the generated artwork should carry any stylized text itself.\n\nThe print command always sends A4 landscape output by default and uses double-sided short-edge duplex unless --no-duplex is supplied.`);
+  console.log(`paperhug — print-at-home greeting cards from a friendly CLI\n\nUsage:\n  paperhug quick <occasion> --for <name> [--from <name>] [--style <style>] [--message <brief>] [--idea <story>] [--inside-style classic-serif|modern-sans|typewriter|script] [--reference <path>] [--provider none|nano-banana|openai]\n  paperhug birthday --for Mum --style "warm watercolour garden" --message "funny and grateful"\n  paperhug wizard\n  paperhug refine <project.json> --note "less cheesy"\n  paperhug render <project.json>\n  paperhug coupons <coupons.json> [--layout 2x4|3x4|1x4] [--theme classic|cinema|ballet] [--title <text>] [--subtitle <text>] [--out <dir>]\n  paperhug tickets <ticket.json> [--preset royal-circus] [--out <dir>]\n  paperhug certificates <certificates.json> [--theme classic|gold|ballet|kids] [--orientation landscape|portrait] [--out <dir>]\n  paperhug print <project.json|card.pdf> [--printer <name>] [--no-duplex] [--dry-run]\n  paperhug templates [list]\n  paperhug providers [list]\n\nDefault provider is none, which makes no network calls and writes prompts plus printable placeholder PDFs. Use --provider openai with OPENAI_API_KEY for generated front-cover artwork embedded in the printable PDF. nano-banana is a documented placeholder and is not implemented yet. Use --no-cover-title when the generated artwork should carry any stylized text itself.\n\nThe print command always sends A4 landscape output by default and uses double-sided short-edge duplex unless --no-duplex is supplied.`);
 }
 
 main().catch((error) => {
