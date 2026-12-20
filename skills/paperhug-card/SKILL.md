@@ -1,6 +1,6 @@
 ---
 name: paperhug-card
-description: Create, refine, preview, and print greeting cards with the Paperhug CLI on an OpenClaw host. Use when a user asks to make a card, a sheet of gift or date-night coupons, a certificate or award, revise a card draft, preview a printable card, or send a card to a configured local printer.
+description: Create, refine, preview, and print greeting cards with the Paperhug CLI on an OpenClaw host. Use when a user asks to make a card, an event ticket, a sheet of gift or date-night coupons, a certificate or award, revise a card draft, preview a printable card, or send a card to a configured local printer.
 ---
 
 # Paperhug Card
@@ -80,6 +80,45 @@ Reply with:
 - suggested next actions: refine text, try another image, or print
 
 Do not print after creating a draft.
+
+## Event Tickets
+
+Use `paperhug tickets` for a dated invitation or admission ticket. Use
+`coupons` for redeemable promises and voucher sheets. Start with the
+`royal-circus` preset for a playful premiere or theatre look.
+
+Ask only for a missing title or date that cannot be inferred. Use the
+user's confirmed start and end times, venue, dress code and cast; leave unknown
+optional fields out. Save a ticket JSON draft with the event details separate
+from the design. For example:
+
+```json
+{
+  "preset": "royal-circus",
+  "title": "Vision Night",
+  "kicker": "Royal Premiere",
+  "billing": "Starring Alex and Jamie",
+  "date": "2027-01-01",
+  "startsAt": "19:15",
+  "endsAt": "21:15",
+  "venue": "Marigold Studio Hall",
+  "series": "Quarterly Series",
+  "admission": "Admit Two",
+  "dressCode": "Smart Casual"
+}
+```
+
+```bash
+"$PAPERHUG_BIN" tickets "$TICKET_JSON" --out "$TICKET_OUTPUT_DIR"
+```
+
+Keep the original JSON and prior output on revision. Copy the draft, change
+only the requested fields, and render to a new directory. For example, a
+quarterly event changes `series` only; do not invent the later dates. Check
+the cropped proof for fit, especially after changing a long venue or title.
+Deliver the cropped proof and the A4 print PDF. This command is offline.
+A print-ready ticket is not permission to print; for manual printing use A4
+portrait at 100%, not greeting-card duplex.
 
 ## Gift Coupon Sheets
 

@@ -72,6 +72,7 @@ paperhug birthday --for Mum --message cheerful
 paperhug wizard
 paperhug refine <project.json> --note "less cheesy"
 paperhug render <project.json>
+paperhug tickets <ticket.json> [--preset royal-circus] [--out <dir>]
 paperhug coupons <coupons.json> [--layout 2x4|3x4|1x4] [--theme classic|cinema|ballet] [--title <text>] [--subtitle <text>] [--out <dir>]
 paperhug certificates <certificates.json> [--theme classic|gold|ballet|kids] [--orientation landscape|portrait] [--out <dir>]
 paperhug print <project.json|card.pdf> [--printer <name>] [--no-duplex] [--dry-run]
@@ -102,6 +103,31 @@ paperhug providers [list]
 
 `paperhug print` shells out to the system `lp` command and always includes explicit A4 landscape print options. By default it also requests double-sided short-edge duplex, which matches the landscape half-fold card layout. Use `--no-duplex` only when you want to print pages separately. Set `PAPERHUG_PRINTER=<name>` or pass `--printer <name>` to pick a printer. Use `--dry-run` to print the planned `lp` arguments without sending the file to a printer.
 
+
+## Event tickets
+
+`paperhug tickets` makes one invitation ticket with an Admit Two stub. The
+`royal-circus` preset combines velvet curtains, drawn gold ornament and a
+bundled display face. It runs offline without a provider, installed display font
+or printer.
+
+```bash
+paperhug tickets examples/royal-circus-ticket.json --out dist/vision-night
+```
+
+The same layout renders to `ticket.pdf` (A4 portrait with cut marks) and
+`ticket-preview.pdf` (a cropped proof). Print the A4 sheet at 100% using the
+PDF viewer, not the greeting-card duplex command. Re-rendering replaces those
+two output files; the input JSON is unchanged.
+
+Set `title` and `date` (YYYY-MM-DD). Optional single-line fields are
+`kicker`, `billing`, `topics`, `tagline`, `venue`, `series`, `admission`,
+`dressCode` and `serial`. Use 24-hour HH:MM for optional `startsAt` and
+`endsAt`; an end time needs a start. The rendered date and time are local
+labels, not a booking or calendar event. A series label such as Quarterly Series
+does not generate future dates. Smart quotes and dashes are normalised; other
+text uses printable ASCII. The display outlines and their OFL notice are in
+[`src/ticket-assets`](src/ticket-assets).
 
 ## Gift coupons
 
