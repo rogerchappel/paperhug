@@ -5,3 +5,4 @@ export { providers, findProvider, providerStatus, generateArtwork } from './prov
 export { renderProject, createPdf } from './render.js';
 export { renderCouponSheet, createCouponPdf, COUPON_LAYOUTS } from './coupons.js';
 export { renderCertificates, createCertificatePdf, CERTIFICATE_THEMES, CERTIFICATE_ORIENTATIONS, CERTIFICATE_BADGES } from './certificates.js';
+export { createTicketPdfs, renderTicket } from './tickets.js';
