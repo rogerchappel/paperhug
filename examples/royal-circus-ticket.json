@@ -1,0 +1,15 @@
+{
+  "preset": "royal-circus",
+  "title": "Vision Night",
+  "kicker": "Royal Premiere",
+  "billing": "Starring Alex and Jamie",
+  "topics": "Family / Business / Finances",
+  "tagline": "Big dreams. Popcorn beats PowerPoint.",
+  "date": "2027-01-01",
+  "startsAt": "19:15",
+  "endsAt": "21:15",
+  "venue": "Marigold Studio Hall",
+  "series": "Quarterly Series",
+  "admission": "Admit Two",
+  "dressCode": "Smart Casual"
+}

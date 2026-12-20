@@ -35,6 +35,15 @@ try {
     '--out', join(temporaryProject, 'output')
   ], { cwd: temporaryProject, encoding: 'utf8' }));
   if (!quick.ok || quick.provider !== 'none') throw new Error('packed prompt-only quick run failed');
+  const ticket = JSON.parse(execFileSync(cli, [
+    'tickets', join(root, 'examples', 'royal-circus-ticket.json'),
+    '--out', join(temporaryProject, 'ticket')
+  ], { cwd: temporaryProject, encoding: 'utf8' }));
+  for (const output of [ticket.pdf, ticket.preview]) {
+    if (!ticket.ok || !(await readFile(output, 'latin1')).includes('(VISION NIGHT) Tj')) {
+      throw new Error('packed ticket render failed');
+    }
+  }
   console.log(`package smoke passed for ${basename(tarball)}`);
 } finally {
   await rm(temporaryProject, { recursive: true, force: true });
